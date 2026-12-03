@@ -270,7 +270,13 @@ export function AppSidebar({
               isCollapsed={isCollapsed}
               onClick={() => setProfileOpen(true)}
               userName={userName}
-              role={role}
+              role={
+                role === "ca"
+                  ? "account-manager"
+                  : role === "system"
+                    ? "system"
+                    : ""
+              }
             />
           </SidebarFooter>
 

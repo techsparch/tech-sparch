@@ -41,7 +41,6 @@ export default function SystemDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeUser, setIsActiveUser] = useState(0);
 
-
   // Added loading state
 
   const router = useRouter();
@@ -63,12 +62,12 @@ export default function SystemDashboardPage() {
       setUsers(data.data); // latest users
       setTotalUsers(data.totalUsers);
       setRoleCounts(data.roleCounts);
-      setIsActiveUser(data.activeClients)
+      setIsActiveUser(data.activeClients);
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
     } finally {
-      setIsLoading(false); 
+      setIsLoading(false);
     }
   };
   const roles = ["ca", "client"];
@@ -176,13 +175,13 @@ export default function SystemDashboardPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Active Accounts</CardTitle>
-            <p className="text-md tracking-tight text-dark">
+            <CardTitle className="capitalize">Active Accounts</CardTitle>
+            <p className="text-md tracking-tight text-dark capitalize">
               Staff, CA and Client accounts
             </p>
           </div>
           <Button
-            className="bg-dark text-light tracking-tight"
+            className="bg-dark text-light tracking-tight capitalize"
             onClick={() => setOpen(true)}
           >
             + Create Account
@@ -193,16 +192,15 @@ export default function SystemDashboardPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created At</TableHead>
+                <TableHead className="capitalize">Name</TableHead>
+                <TableHead className="capitalize">Role</TableHead>
+                <TableHead className="capitalize">Status</TableHead>
+                <TableHead className="capitalize">Created At</TableHead>
               </TableRow>
             </TableHeader>
 
             <TableBody>
               {isLoading ? (
-                // Render 5 dummy rows for the skeleton state
                 Array.from({ length: 5 }).map((_, idx) => (
                   <TableRow key={idx}>
                     <TableCell>
@@ -220,15 +218,20 @@ export default function SystemDashboardPage() {
                   </TableRow>
                 ))
               ) : users.length > 0 ? (
-                // Render actual data when not loading
                 users.map((u) => (
                   <TableRow key={u._id || u.id}>
-                    <TableCell className="font-medium capitalize">{u.name}</TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{u.role}</Badge>
+                    <TableCell className="font-medium">
+                      {u.name
+                        ?.toLowerCase()
+                        .replace(/\b\w/g, (char) => char.toUpperCase())}
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                      <Badge variant="secondary" className="capitalize">
+                        {u.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100 capitalize">
                         {u.status ?? "active"}
                       </Badge>
                     </TableCell>
@@ -240,7 +243,6 @@ export default function SystemDashboardPage() {
                   </TableRow>
                 ))
               ) : (
-                // Handle empty state
                 <TableRow>
                   <TableCell
                     colSpan={4}
