@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Loader2, Phone, ShieldCheck, Hash, UserPlus } from "lucide-react";
+import {
+  CheckCircle2,
+  Loader2,
+  Phone,
+  ShieldCheck,
+  Hash,
+  UserPlus,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +33,7 @@ export default function ClaimClientPage() {
       toast.error("Please enter the registered mobile number.");
       return;
     }
-    
+
     if (mobileNumber.replace(/\D/g, "").length < 10) {
       toast.error("Please enter a valid mobile number.");
       return;
@@ -59,7 +66,8 @@ export default function ClaimClientPage() {
         setReferenceId("");
       } else {
         toast.error(
-          result.message || "Verification failed. Please check both details and try again."
+          result.message ||
+            "Verification failed. Please check both details and try again.",
         );
       }
     } catch (error) {
@@ -80,7 +88,8 @@ export default function ClaimClientPage() {
             <CardTitle className="text-2xl">Verify & Claim Client</CardTitle>
           </div>
           <CardDescription>
-            Enter both the client&apos;s registered mobile number and their Reference ID to securely assign them to your portfolio.
+            Enter both the client&apos;s registered mobile number and their
+            Reference ID to securely assign them to your portfolio.
           </CardDescription>
         </CardHeader>
 
@@ -124,21 +133,29 @@ export default function ClaimClientPage() {
             {/* Reference ID Input */}
             <div className="space-y-2">
               <label className="text-sm font-semibold">
-                Reference ID <span className="text-red-500">*</span>
+                Request Code <span className="text-red-500">*</span>
               </label>
+
               <div className="relative">
                 <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+
                 <Input
                   value={referenceId}
-                  onChange={(e) => setReferenceId(e.target.value)}
-                  placeholder="e.g. REG-ABCD34"
-                  className="pl-10 h-12 text-lg font-mono uppercase"
+                  onChange={(e) => setReferenceId(e.target.value.toUpperCase())}
+  placeholder="TS-XXXXXXXX"
+                  className="pl-10 h-12 text-lg font-mono uppercase tracking-wider"
                   autoComplete="off"
+                  spellCheck={false}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") handleClaimClient();
                   }}
                 />
               </div>
+
+              <p className="text-xs text-muted-foreground">
+                Enter the unique REQ code provided to you to verify and claim
+                your account.
+              </p>
             </div>
           </div>
         </CardContent>
