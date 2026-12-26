@@ -59,7 +59,7 @@ const AccountManagerDashboard = () => {
     queryClient.invalidateQueries({ queryKey: ["staff"] });
   };
 
-  const roles = ["ca", "staff", "client"];
+  const roles = [ "staff", "client"];
 
   return (
     <div className="p-6 space-y-6 bg-light min-h-screen">
