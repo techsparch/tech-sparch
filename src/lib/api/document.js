@@ -37,9 +37,9 @@ export async function getCategoryDocuments(categoryId) {
 export const getClientCategoriesForSystem = async (id, page = 1) => {
   // Pass the page and limit to the API route via query parameters
   const response = await fetch(
-    `/api/system/categories/${id}?page=${page}&limit=30 `,
+    `/api/system/categories/${id}?page=${page}&limit=30`,
     {
-      cache: "no-store", // 👇 ADD THIS LINE
+      cache: "no-store",
     },
   );
 

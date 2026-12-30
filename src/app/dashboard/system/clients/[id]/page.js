@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 
 const UserPage = () => {
   const { id } = useParams();
@@ -40,6 +40,10 @@ const UserPage = () => {
   const categories = data?.categories || [];
   const totalCategories = data?.pagination?.total || 0;
   const totalPages = data?.pagination?.totalPages || 1;
+  const mappedFilesCount = categories.reduce(
+    (sum, category) => sum + (category.count ?? 0),
+    0,
+  );
 
   const handleSubmit = async () => {
     if (!categoryName.trim()) return;
@@ -68,19 +72,20 @@ const UserPage = () => {
       const result = await response.json();
 
       if (!response.ok) {
-        alert(result.message || "Failed to create category");
+        toast.error(result.message || "Failed to create category");
         setIsSubmitting(false);
         return;
       }
 
       setCategoryName("");
       setOpen(false);
+      toast.success("Category created successfully");
 
       // Force React Query to fetch the new data instantly
       queryClient.invalidateQueries({ queryKey: ["client-categories", id] });
     } catch (error) {
       console.error(error);
-      alert(error.message || "Something went wrong.");
+      toast.error(error.message || "Something went wrong.");
     } finally {
       setIsSubmitting(false);
     }
@@ -97,32 +102,47 @@ const UserPage = () => {
   return (
     <div className="relative min-h-[60vh] pb-20">
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider">
             Vault Categories
           </h2>
+          {!isDeactivated && (
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+              <span className="rounded-full bg-slate-100 px-2.5 py-1">
+                {totalCategories}{" "}
+                {totalCategories === 1 ? "category" : "categories"}
+              </span>
+              <span className="rounded-full bg-sky-50 text-sky-700 px-2.5 py-1">
+                {mappedFilesCount}{" "}
+                {mappedFilesCount === 1 ? "file" : "files"}
+                {totalPages > 1 ? " on this page" : " mapped"}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-x-8 gap-y-10">
-          {categories.map((category) => (
-            <div
-              key={category._id}
-              onClick={() => handleOpenCategory(category._id)}
-              className="flex flex-col items-center justify-start cursor-pointer w-28 group"
-            >
-              <Folder
-                className="h-20 w-20 text-sky-400 fill-sky-400 mb-2 group-hover:opacity-80 transition-opacity"
-                strokeWidth={1}
-              />
-              <h3 className="text-sm font-medium text-center line-clamp-1 text-slate-800 capitalize">
-                {category.categoryName}
-              </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                {category.count || 0} file
-                {(category.count || 0) !== 1 ? "s" : ""}
-              </p>
-            </div>
-          ))}
+          {categories.map((category) => {
+            const fileCount = category.count ?? 0;
+            return (
+              <div
+                key={category._id}
+                onClick={() => handleOpenCategory(category._id)}
+                className="flex flex-col items-center justify-start cursor-pointer w-28 group"
+              >
+                <Folder
+                  className="h-20 w-20 text-sky-400 fill-sky-400 mb-2 group-hover:opacity-80 transition-opacity"
+                  strokeWidth={1}
+                />
+                <h3 className="text-sm font-medium text-center line-clamp-1 text-slate-800 capitalize">
+                  {category.categoryName}
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  {fileCount} {fileCount === 1 ? "file" : "files"}
+                </p>
+              </div>
+            );
+          })}
 
           {categories.length === 0 && (
             <div className="flex flex-col w-full items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50/50 py-16 px-6 text-center">
@@ -130,11 +150,12 @@ const UserPage = () => {
                 <Inbox className="h-6 w-6 text-gray-400" />
               </div>
               <h3 className="mt-3 text-sm font-semibold text-gray-900">
-                No documents found
+                {isDeactivated ? "Account is deactivated" : "No categories found"}
               </h3>
               <p className="mt-1 text-xs text-gray-500 max-w-sm">
-                There are no documents filed under this category yet. Click the
-                + button to get started.
+                {isDeactivated
+                  ? "This client account is currently deactivated. Reactivate it to manage categories."
+                  : "There are no categories created for this client yet. Click the + button to get started."}
               </p>
             </div>
           )}

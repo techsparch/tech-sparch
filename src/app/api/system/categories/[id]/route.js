@@ -8,14 +8,32 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/option";
 import CategoryModel from "@/model/category/category.model";
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function GET(request, { params }) {
   try {
-    await connectDB();
+    const session = await getServerSession(authOptions);
 
+    if (!session || !session.user) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    if (session.user.role !== "system") {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
 
     const { id } = await params;
-    const searchParams = request.nextUrl.searchParams;
 
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid client ID" },
+        { status: 400 },
+      );
+    }
+
+    const searchParams = request.nextUrl.searchParams;
 
     let limit = parseInt(searchParams.get("limit") || "20", 10);
     let page = parseInt(searchParams.get("page") || "1", 10);
@@ -25,20 +43,30 @@ export async function GET(request, { params }) {
 
     const skip = (page - 1) * limit;
 
-    // Fetch the user object
-    const user = await UserModel.findById(id).select("isActive");
+    await connectDB();
 
-    // Check if user doesn't exist OR is explicitly deactivated
-    if ( user.isActive === false) {
+    // Fetch the user object
+    const user = await UserModel.findById(id).select("isActive").lean();
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 },
+      );
+    }
+
+    // Check if user is explicitly deactivated
+    if (user.isActive === false) {
       return NextResponse.json(
         {
           message: "Account De-Activated or User Not Found",
           deActivationStatus: 100,
           categories: [],
         },
-        { status: 200 }, // 403 Forbidden is usually better for deactivated accounts
+        { status: 200 },
       );
     }
+
     const [categories, totalCategories] = await Promise.all([
       CategoryModel.find({ clientId: id })
         .sort({ createdAt: -1 })
@@ -48,10 +76,38 @@ export async function GET(request, { params }) {
       CategoryModel.countDocuments({ clientId: id }),
     ]);
 
+    let categoriesWithCount = categories;
+    if (categories.length > 0) {
+      const categoryIds = categories.map((cat) => cat._id);
+      const docCounts = await DocumentModel.aggregate([
+        {
+          $match: {
+            clientId: new mongoose.Types.ObjectId(id),
+            categoryId: { $in: categoryIds },
+          },
+        },
+        {
+          $group: {
+            _id: "$categoryId",
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+
+      const countMap = new Map(
+        docCounts.map((item) => [item._id.toString(), item.count]),
+      );
+
+      categoriesWithCount = categories.map((cat) => ({
+        ...cat,
+        count: countMap.get(cat._id.toString()) || 0,
+      }));
+    }
+
     return NextResponse.json(
       {
         success: true,
-        categories,
+        categories: categoriesWithCount,
         pagination: {
           total: totalCategories,
           currentPage: page,
@@ -63,7 +119,7 @@ export async function GET(request, { params }) {
     );
   } catch (error) {
     return NextResponse.json(
-      { success: false, message: error.message },
+      { success: false, message: "Internal Server Error" },
       { status: 500 },
     );
   }
@@ -75,6 +131,10 @@ export async function POST(request, { params }) {
 
     if (!session || !session.user) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    if (session.user.role !== "system") {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
     let body;
@@ -94,9 +154,14 @@ export async function POST(request, { params }) {
     const createdBy = session.user.id || session.user.email;
 
     // 4. Validate input
-    if (!clientId || !categoryName || !categoryName.trim()) {
+    if (
+      !clientId ||
+      !mongoose.Types.ObjectId.isValid(clientId) ||
+      typeof categoryName !== "string" ||
+      !categoryName.trim()
+    ) {
       return NextResponse.json(
-        { message: "Client ID and Category Name are required." },
+        { message: "Valid Client ID and Category Name are required." },
         { status: 400 },
       );
     }
@@ -106,10 +171,20 @@ export async function POST(request, { params }) {
     // 5. Connect to DB only after validation passes
     await connectDB();
 
+    const clientExists = await UserModel.exists({ _id: clientId });
+    if (!clientExists) {
+      return NextResponse.json(
+        { message: "Client not found." },
+        { status: 404 },
+      );
+    }
+
     // 6. Check for existing category (Case-insensitive is recommended to prevent "Books" and "books")
     const existingCategory = await CategoryModel.findOne({
       clientId,
-      categoryName: { $regex: new RegExp(`^${trimmedCategoryName}$`, "i") },
+      categoryName: {
+        $regex: new RegExp(`^${escapeRegex(trimmedCategoryName)}$`, "i"),
+      },
     });
 
     if (existingCategory) {
@@ -129,12 +204,22 @@ export async function POST(request, { params }) {
     return NextResponse.json(
       {
         message: "Category created successfully.",
-        category: createCategory,
+        category: {
+          ...createCategory.toObject(),
+          count: 0,
+        },
       },
       { status: 201 },
     );
   } catch (error) {
     console.error("Error creating category:", error);
+
+    if (error?.code === 11000) {
+      return NextResponse.json(
+        { message: "Category already exists." },
+        { status: 409 },
+      );
+    }
 
     return NextResponse.json(
       { message: "Internal Server Error" },

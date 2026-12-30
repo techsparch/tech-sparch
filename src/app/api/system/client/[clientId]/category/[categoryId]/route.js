@@ -7,6 +7,14 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/option";
 import { getServerSession } from "next-auth";
 
 export async function GET(request, { params }) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "API not accessible. Document access restricted.",
+    },
+    { status: 403 },
+  );
+
   try {
     await connectDB();
 

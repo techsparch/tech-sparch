@@ -142,7 +142,7 @@ export default function MakePaymentPage() {
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-700">Monthly Plan</h3>
                 <div className="flex items-end mt-2">
-                  <span className="text-4xl font-extrabold text-gray-900">₹49</span>
+                  <span className="text-4xl font-extrabold text-gray-900">₹99</span>
                   <span className="text-gray-500 ml-1 mb-1 font-medium">/mo</span>
                 </div>
               </div>
@@ -183,7 +183,7 @@ export default function MakePaymentPage() {
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-blue-700">Yearly Plan</h3>
                 <div className="flex items-end mt-2">
-                  <span className="text-4xl font-extrabold text-gray-900">₹499</span>
+                  <span className="text-4xl font-extrabold text-gray-900">₹999</span>
                   <span className="text-gray-500 ml-1 mb-1 font-medium">/yr</span>
                 </div>
                 <p className="text-sm text-green-600 font-medium mt-1">Save 16% annually</p>

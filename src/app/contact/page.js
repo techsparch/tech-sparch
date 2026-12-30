@@ -169,6 +169,13 @@ function ContactInfo() {
 
       <div className="mt-10 flex flex-col gap-4">
         <InfoCard icon={Phone} title="Call Us">
+          <a
+            href="tel:+919309833172"
+            className="text-taupe-400 transition-colors duration-300 hover:text-taupe-300"
+          >
+            +91 9309833172
+          </a>
+          <br />
           Business Hours
           <br />
           Monday – Friday
@@ -178,10 +185,10 @@ function ContactInfo() {
 
         <InfoCard icon={Mail} title="Email">
           <a
-            href="mailto:support@techsparch.com"
-            className="text-taupe-400 transition-colors duration-300 hover:text-taupe-300"
+            href="mailto:techsparch.ss@gmail.com"
+            className="normal-case text-taupe-400 transition-colors duration-300 hover:text-taupe-300"
           >
-            support@techsparch.com
+            techsparch.ss@gmail.com
           </a>
           <br />
           We&apos;ll respond within one business day.

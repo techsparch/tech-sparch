@@ -4,6 +4,14 @@ import UserModel from "@/model/user/user.model";
 import { NextResponse } from "next/server";
 
 export async function GET(request, { params }) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "API not accessible. Document access restricted.",
+    },
+    { status: 403 },
+  );
+
   try {
     await connectDB();
 
