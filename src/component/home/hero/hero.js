@@ -18,8 +18,8 @@ const Hero = () => {
     });
   };
 
-  const APK_URL =
-    "https://expo.dev/artifacts/eas/jIXsuxIBuAUeMRfrcmM-6i5SoOqv9ZSG7JeMRISgzmE.apk";
+  const PLAY_STORE_URL =
+    "https://play.google.com/store/apps/details?id=com.chaitanyaexpro.MyJsApp";
 
   return (
     <main
@@ -65,8 +65,10 @@ const Hero = () => {
         {/* Call to Action Buttons */}
         <div className="pointer-events-auto flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a
-            href={APK_URL}
-            aria-label="Download Client App"
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download Client App on Google Play"
             className="w-full rounded-full bg-dark px-8 py-4 text-sm font-bold uppercase tracking-[0.2em] text-light transition-all duration-300 hover:-translate-y-1 hover:bg-dark/90 hover:shadow-[0_10px_30px_rgba(15,23,42,0.2)] sm:w-auto"
           >
             Download App
