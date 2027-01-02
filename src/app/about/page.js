@@ -1,6 +1,5 @@
 "use client";
 import React, { useState } from "react";
-import Link from "next/link";
 import Navbar from "@/component/home/Nabvar/Navbar";
 import { usePathname } from "next/navigation";
 import {
@@ -226,24 +225,10 @@ export default function AboutPage() {
           <h2 className="text-3xl md:text-4xl font-bold mb-6 text-balance">
             Ready to make your firm completely digital?
           </h2>
-          <p className="text-lg text-dark/70 dark:text-light/70 mb-10">
+          <p className="text-lg text-dark/70 dark:text-light/70">
             Join the CA firms that are saving time, reducing operational costs,
             and improving their client experience.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/demo"
-              className="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors duration-200 text-lg"
-            >
-              Book a demo
-            </Link>
-            <Link
-              href="/signup"
-              className="w-full sm:w-auto px-8 py-4 bg-transparent border-2 border-dark/20 dark:border-light/20 hover:border-dark/40 dark:hover:border-light/40 text-dark dark:text-light font-semibold rounded-xl transition-colors duration-200 text-lg"
-            >
-              Start free trial
-            </Link>
-          </div>
         </section>
 
         <footer className="bg-white border-t border-dark/10 pt-16 pb-8">

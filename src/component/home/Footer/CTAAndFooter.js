@@ -1,4 +1,4 @@
-import { ArrowRight, Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
 
 export default function CTAAndFooter() {
   return (
@@ -18,15 +18,6 @@ export default function CTAAndFooter() {
               Join TechSparch today and experience a modern, stress-free
               approach to managing your financial compliance.
             </p>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <button className="group flex w-full items-center justify-center gap-2 rounded-full bg-taupe-100 px-8 py-4 text-base font-bold text-dark transition-all duration-300 hover:bg-white hover:shadow-xl sm:w-auto">
-                Create Free Account
-                <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-              <button className="flex w-full items-center justify-center rounded-full border border-light/20 bg-transparent px-8 py-4 text-base font-bold text-dark transition-all duration-300 hover:bg-light/10 sm:w-auto">
-                Contact Sales
-              </button>
-            </div>
           </div>
         </div>
       </section>
